@@ -33,7 +33,7 @@ li.it{display:flex;gap:6px;align-items:center;border-bottom:1px solid var(--bd);
 li.it .n{flex:1;font-weight:500}li.it input{width:56px;padding:4px}
 .mu{color:var(--mu);font-size:13px}.tot{font-weight:600;margin:6px 0}
 label{display:block;font-size:12px;color:var(--mu);margin:8px 0 3px}
-.ov{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:calc(16px + env(safe-area-inset-top,0px)) 16px calc(16px + env(safe-area-inset-bottom,0px));z-index:20}.ov[hidden]{display:none}.ov .panel{width:min(520px,100%);max-height:100%;overflow:auto}.cb{display:flex;gap:14px;flex-wrap:wrap}.cb label{display:flex;gap:5px;align-items:center;font-size:14px;color:var(--tx)}.cb input{width:auto}.card.rm{opacity:.6}.sv{border-top:1px solid var(--bd);padding:8px 0;display:flex;gap:6px;align-items:center}.sv div{flex:1}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:calc(16px + env(safe-area-inset-top,0px)) 16px calc(16px + env(safe-area-inset-bottom,0px));z-index:20}.ov[hidden]{display:none}.ov .panel{width:min(520px,100%);max-height:100%;overflow:auto}.cb{display:flex;gap:14px;flex-wrap:wrap}.cb label{display:flex;gap:5px;align-items:center;font-size:14px;color:var(--tx)}.cb input{width:auto}.sh{display:flex;justify-content:space-between;align-items:baseline;margin-top:14px;padding-bottom:3px;border-bottom:2px solid var(--bd)}.e{padding:6px 0}.card.rm{opacity:.6}.sv{border-top:1px solid var(--bd);padding:8px 0;display:flex;gap:6px;align-items:center}.sv div{flex:1}
 </style>
 </head>
 <body>
@@ -41,6 +41,7 @@ label{display:block;font-size:12px;color:var(--mu);margin:8px 0 3px}
 <div class="wrap">
 <section class="panel" id="libp">
 <input id="q" type="search" placeholder="Search drills…" aria-label="Search drills">
+<div class="chips" id="sf"></div>
 <div class="chips" id="pf"></div>
 <div class="chips" id="cf"></div>
 <div class="row" style="margin-bottom:6px"><button class="p" id="nd">+ New drill</button><label class="cb" style="margin:0"><label style="margin:0"><input type="checkbox" id="rm"> Show removed drills</label></label></div>
@@ -62,7 +63,7 @@ label{display:block;font-size:12px;color:var(--mu);margin:8px 0 3px}
 </div>
 <div class="ov" id="ov" hidden><div class="panel"><b id="etitle"></b>
 <label>Title</label><input id="et">
-<label>Category</label><select id="ec"></select>
+<label>Section / category</label><select id="ec"></select>
 <label>Group size</label><div class="cb" id="ep"><label><input type="checkbox" value="1"> Solo</label><label><input type="checkbox" value="2"> Pairs</label><label><input type="checkbox" value="3"> Threes</label></div>
 <div class="cb" style="margin-top:8px"><label><input type="checkbox" id="ea"> Advanced</label></div>
 <label>Description</label><textarea id="edsc" style="min-height:120px"></textarea>
@@ -70,14 +71,18 @@ label{display:block;font-size:12px;color:var(--mu);margin:8px 0 3px}
 <div class="row" style="margin-top:10px;flex-wrap:wrap"><button class="p" id="esave">Save drill</button><button id="ecan">Cancel</button><button id="ereset" hidden>Reset to original</button><button class="d" id="edel" hidden>Delete</button></div>
 </div></div>
 <script>
-const C={CN:'Conditions & modifiers',SV:'Service',SD:'Straight drives',XD:'Cross-court drives',BO:'Boasts',DR:'Drops',XA:'Cross-court drops & angles',LB:'Lobs',VL:'Length volleys',VK:'Volley kills & volley boasts',SK:'Short kills',AL:'Alley games',FC:'Full-court routines',GM:'Conditioned games'};
+const C={WU:'Warm-up activities',SV:'Service',SD:'Straight drives',XD:'Cross-court drives',BO:'Boasts',DR:'Drops',XA:'Cross-court drops & angles',LB:'Lobs',VL:'Length volleys',VK:'Volley kills & volley boasts',SK:'Short kills',AL:'Alley games',FC:'Full-court routines',CG:'Conditioned games',FT:'Fitness & conditioning'};
 const PL={1:'Solo',2:'Pairs',3:'Threes'};
+const SEC={W:{n:'Warm-up',k:['WU']},S:{n:'Skill drills',k:['SV','SD','XD','BO','DR','XA','LB','VL','VK','SK','AL','FC']},G:{n:'Conditioned games',k:['CG']},F:{n:'Fitness & conditioning',k:['FT']}};
+const secOf=c=>Object.keys(SEC).find(k=>SEC[k].k.includes(c))||'S';
+const mapD=()=>Object.fromEntries(L().map(d=>[d.id,d]));
+const secI=(x,M)=>M[x.d]?secOf(M[x.d].c):(x.s||'S');
 // [category, players, title, description, optional level]
 const D=[
-['CN','23','Defensive: length only','Everything must be above the service line and/or past the short line (good-length hitting). Applies to alley games, 3/4 court or full court.'],
-['CN','23','Attacking: short only','Everything below the service line and/or before the short line.'],
-['CN','23','Attack/defend alternation','If one player hits below the service line the next must hit above it, and vice versa.'],
-['CN','23','Length with volley drops','Every shot to a length, but a volley drop is allowed.'],
+['CG','23','Defensive: length only','Everything must be above the service line and/or past the short line (good-length hitting). Applies to alley games, 3/4 court or full court.'],
+['CG','23','Attacking: short only','Everything below the service line and/or before the short line.'],
+['CG','23','Attack/defend alternation','If one player hits below the service line the next must hit above it, and vice versa.'],
+['CG','23','Length with volley drops','Every shot to a length, but a volley drop is allowed.'],
 ['SV','1','Lob serve targets','10 lob serves from each service box: high on the front wall, hitting the side wall near the back and dropping near the back wall.'],
 ['SV','1','Hard serve targets','10 hard serves just above the cut line, aiming low on the side wall behind the service box, to the half-court line, or the centre of the back quarter.'],
 ['SV','2','Service scoring game','Serve into the back quarter = 1 pt; behind the back of the service box = 2; behind the service box off the side wall = 3.'],
@@ -154,13 +159,13 @@ const D=[
 ['SK','1','Kill into the nick','Set up a high-bouncing straight ball and hit fast into the nick; then cross-court. Hit fast on top of the bounce, low on the front wall.'],
 ['SK','2','Straight kill feeds','A feeds short straight from behind (or serves and B plays short cross-court/boast) and B kills into the nick. Continue the rally with A killing every short ball.'],
 ['SK','2','Cross-court kills','A boasts, B plays short cross-court kill, A picks up and boasts to continue; or A serves, B plays a bad cross-court or boast, A kills cross-court.'],
-['GM','2','Straight-only player','One player may only play straight shots (short or long, hard or soft), boasting only from the back corners.'],
-['GM','2','Length-only player','One player loses the point if the ball bounces in front of the short line or on the wrong side. Tighten to service-box width. Variants: straight or cross-court length; both players length only.'],
-['GM','2','Cross-court-only player','A may only play cross-court shots; B plays a normal game.'],
-['GM','2','Win it with…','A rally can only be won with a particular shot: straight length, cross-court length, drop, short angle, lob. Or award a bonus point for winning with it.'],
-['GM','2','Answer the boast / drop','After a boast the player must attempt a drop, short shot or lob (lose the point if not); after a drop they must lob.'],
-['GM','2','Front-court game','Apart from the serve, all play is in front of the short line (drops and angles).'],
-['GM','2','Restricted zones','Only two areas are in play: service-box width in front of the short line, and the opposite service-box width behind the short line. Narrow to behind the service box.'],
+['CG','2','Straight-only player','One player may only play straight shots (short or long, hard or soft), boasting only from the back corners.'],
+['CG','2','Length-only player','One player loses the point if the ball bounces in front of the short line or on the wrong side. Tighten to service-box width. Variants: straight or cross-court length; both players length only.'],
+['CG','2','Cross-court-only player','A may only play cross-court shots; B plays a normal game.'],
+['CG','2','Win it with…','A rally can only be won with a particular shot: straight length, cross-court length, drop, short angle, lob. Or award a bonus point for winning with it.'],
+['CG','2','Answer the boast / drop','After a boast the player must attempt a drop, short shot or lob (lose the point if not); after a drop they must lob.'],
+['CG','2','Front-court game','Apart from the serve, all play is in front of the short line (drops and angles).'],
+['CG','2','Restricted zones','Only two areas are in play: service-box width in front of the short line, and the opposite service-box width behind the short line. Narrow to behind the service box.'],
 ['AL','2','Alley game: back-wall points','Ball bounces once then hits the back wall = 1 point; the rally continues, so many points are possible. Encourages good length and taking the ball early. A favourite.'],
 ['AL','2','Alley game: tin penalty','Normal alley game, but hit the tin and you go back to 0.'],
 ['AL','2','Alley game: volley bonus','If either player hits a volley the rally ends and the volleyer gets 3 points.'],
@@ -183,11 +188,11 @@ const today=()=>new Date().toISOString().slice(0,10);
 const blank=()=>({id:null,name:'',date:today(),focus:'',items:[]});
 const fx=p=>({...p,items:(p.items||[]).map(x=>x.d?x:{d:'b'+x.i,t:x.t,m:x.m})});
 const base=D.map((d,i)=>({id:'b'+i,c:d[0],p:d[1],t:d[2],d:d[3],a:!!d[4]}));
-let plan=fx(ld('sqp.draft',null)||blank()),saved=[],ov={},db=null,mode='local',edId=null,f={q:'',c:'',p:'',rm:false};
+let plan=fx(ld('sqp.draft',null)||blank()),saved=[],ov={},db=null,mode='local',edId=null,f={q:'',c:'',p:'',s:'S',rm:false};
 function L(){
  const o=base.map(b=>{const v=ov[b.id];return v?{...b,...v,id:b.id,del:!!v.del,mod:!v.del}:b});
  for(const id in ov)if(id[0]==='c'&&!ov[id].del)o.push({...ov[id],id,custom:1});
- return o}
+ return o.map(d=>d.c==='GM'||d.c==='CN'?{...d,c:'CG'}:d)}
 const mins=p=>p.items.reduce((a,b)=>a+(+b.m||0),0);
 const draft=()=>st('sqp.draft',plan);
 const say=t=>{$('#msg').textContent=t};
@@ -207,26 +212,32 @@ function sub(){
  db.collection('plans').onSnapshot(s=>{saved=s.docs.map(d=>fx({...d.data(),id:d.id})).sort((a,b)=>(b.upd||0)-(a.upd||0));sv()},fail);
  db.collection('drills').onSnapshot(s=>{ov={};s.docs.forEach(d=>{ov[d.id]={...d.data()}});chips();lib();pl()},fail)}
 function chips(){
+ $('#sf').innerHTML=Object.entries(SEC).map(([k,v])=>`<button class="chip ${f.s===k?'on':''}" data-sec="${k}">${v.n}</button>`).join('');
  $('#pf').innerHTML=['','1','2','3'].map(p=>`<button class="chip ${f.p===p?'on':''}" data-p="${p}">${p?PL[p]:'Any group size'}</button>`).join('');
- $('#cf').innerHTML=[['','All']].concat(Object.entries(C)).map(([k,v])=>`<button class="chip ${f.c===k?'on':''}" data-c="${k}">${esc(v)}</button>`).join('');
+ const ks=SEC[f.s].k;
+ $('#cf').innerHTML=ks.length<2?'':[['','All categories']].concat(ks.map(k=>[k,C[k]])).map(([k,v])=>`<button class="chip ${f.c===k?'on':''}" data-c="${k}">${esc(v)}</button>`).join('');
 }
 function lib(){
  const q=f.q.toLowerCase(),A=L();let h='';
- for(const k in C){
+ for(const k of SEC[f.s].k){
   if(f.c&&f.c!==k)continue;
   const g=A.filter(d=>d.c===k&&(!d.del||f.rm)&&(!f.p||d.p.includes(f.p))&&(!q||(d.t+' '+d.d).toLowerCase().includes(q)));
   if(!g.length)continue;
-  h+=`<h3>${esc(C[k])}</h3>`+g.map(d=>{const on=plan.items.some(x=>x.d===d.id);
+  h+=(SEC[f.s].k.length>1?`<h3>${esc(C[k])}</h3>`:'')+g.map(d=>{const on=plan.items.some(x=>x.d===d.id);
    const act=d.del?`<button data-rest="${d.id}">Restore</button>`:`<div style="display:grid;gap:6px"><button class="${on?'':'p'}" data-add="${d.id}" ${on?'disabled':''}>${on?'Added':'Add'}</button><button data-edit="${d.id}">Edit</button></div>`;
    return `<div class="card ${d.del?'rm':''}"><div class="b"><b>${esc(d.t)}</b>${[...d.p].map(p=>`<span class="t">${PL[p]}</span>`).join('')}${d.a?'<span class="t">Advanced</span>':''}${d.mod?'<span class="t">Edited</span>':''}${d.custom?'<span class="t">Custom</span>':''}${d.del?'<span class="t">Removed</span>':''}<p>${esc(d.d)}</p></div>${act}</div>`}).join('');
  }
- $('#lib').innerHTML=h||'<p class="mu">No drills match those filters.</p>';
+ const any=A.some(d=>secOf(d.c)===f.s&&!d.del);
+ $('#lib').innerHTML=h||(any?'<p class="mu">No drills match those filters.</p>':`<p class="mu">No ${esc(SEC[f.s].n.toLowerCase())} items yet. Use “+ New drill” to add your own.</p>`);
 }
 function pl(){
- const M=Object.fromEntries(L().map(d=>[d.id,d]));
+ const M=mapD();
  $('#nm').value=plan.name;$('#dt').value=plan.date;$('#fc').value=plan.focus;
- $('#items').innerHTML=plan.items.length?plan.items.map((x,j)=>`<li class="it"><span class="n">${esc((M[x.d]||x).t)}</span><input type="number" min="1" max="120" value="${x.m}" data-m="${j}" aria-label="Minutes"><span class="mu">min</span><button data-up="${j}" aria-label="Move up">↑</button><button data-dn="${j}" aria-label="Move down">↓</button><button class="d" data-rm="${j}" aria-label="Remove">✕</button></li>`).join(''):'<li class="mu">No drills yet. Add some from the library.</li>';
- $('#tot').textContent=plan.items.length?`${plan.items.length} drills · ${mins(plan)} min total`:'';
+ $('#items').innerHTML=Object.entries(SEC).map(([k,v],n)=>{
+  const its=plan.items.map((x,j)=>[x,j]).filter(([x])=>secI(x,M)===k),tm=its.reduce((a,[x])=>a+(+x.m||0),0);
+  return `<li class="sh"><b>${n+1}. ${v.n}</b><span class="mu">${its.length?tm+' min':''}</span></li>`+(its.length?its.map(([x,j])=>`<li class="it"><span class="n">${esc((M[x.d]||x).t)}</span><input type="number" min="1" max="120" value="${x.m}" data-m="${j}" aria-label="Minutes"><span class="mu">min</span><button data-up="${j}" aria-label="Move up">↑</button><button data-dn="${j}" aria-label="Move down">↓</button><button class="d" data-rm="${j}" aria-label="Remove">✕</button></li>`).join(''):'<li class="mu e">Nothing added yet.</li>');
+ }).join('');
+ $('#tot').textContent=plan.items.length?`${plan.items.length} items · ${mins(plan)} min total`:'';
 }
 function sv(){
  $('#mode').textContent=mode==='shared'?'Shared storage is on: plans and drill edits are visible to everyone with access to this page.':'Stored only in this browser.';
@@ -236,14 +247,20 @@ function sv(){
 }
 const all=()=>{chips();lib();pl();sv()};
 function text(){
- const M=Object.fromEntries(L().map(d=>[d.id,d]));
- return [plan.name||'Practice plan',plan.date,plan.focus?'Focus: '+plan.focus:'','',...plan.items.map((x,j)=>{const d=M[x.d];return `${j+1}. ${d?d.t:x.t} (${x.m} min)${d?'\n   '+d.d:''}`}),'',`Total: ${mins(plan)} min`].filter((l,j)=>l!==''||j>2).join('\n');
+ const M=mapD(),o=[plan.name||'Practice plan',plan.date];
+ if(plan.focus)o.push('Focus: '+plan.focus);
+ Object.entries(SEC).forEach(([k,v],n)=>{
+  const its=plan.items.filter(x=>secI(x,M)===k);if(!its.length)return;
+  o.push('',`${n+1}. ${v.n.toUpperCase()} (${its.reduce((a,x)=>a+(+x.m||0),0)} min)`);
+  its.forEach(x=>{const d=M[x.d];o.push(`- ${d?d.t:x.t} (${x.m} min)`+(d&&d.d?'\n  '+d.d:''))});
+ });
+ o.push('',`Total: ${mins(plan)} min`);return o.join('\n');
 }
 function openEd(id){
- const x=id?L().find(y=>y.id===id):{c:f.c||'SD',p:'2',t:'',d:'',a:false};
+ const x=id?L().find(y=>y.id===id):{c:f.c||SEC[f.s].k[0],p:f.s==='S'?'2':'123',t:'',d:'',a:false};
  edId=id;$('#etitle').textContent=id?'Edit drill':'New drill';$('#eerr').textContent='';
  $('#et').value=x.t;$('#edsc').value=x.d;$('#ea').checked=x.a;
- $('#ec').innerHTML=Object.entries(C).map(([k,v])=>`<option value="${k}" ${k===x.c?'selected':''}>${esc(v)}</option>`).join('');
+ $('#ec').innerHTML=Object.values(SEC).map(v=>`<optgroup label="${esc(v.n)}">`+v.k.map(k=>`<option value="${k}" ${k===x.c?'selected':''}>${esc(C[k])}</option>`).join('')+'</optgroup>').join('');
  document.querySelectorAll('#ep input').forEach(i=>{i.checked=x.p.includes(i.value)});
  const b=base.some(y=>y.id===id);
  $('#edel').hidden=!id;$('#edel').textContent=b?'Remove drill':'Delete drill';
@@ -255,11 +272,12 @@ document.addEventListener('click',async e=>{
  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  try{
  if(d.p!==undefined){f.p=d.p;chips();lib()}
+ else if(d.sec!==undefined){f.s=d.sec;f.c='';chips();lib()}
  else if(d.c!==undefined){f.c=d.c;chips();lib()}
- else if(d.add!==undefined){const x=L().find(y=>y.id===d.add);plan.items.push({d:x.id,t:x.t,m:10});draft();lib();pl()}
+ else if(d.add!==undefined){const x=L().find(y=>y.id===d.add);plan.items.push({d:x.id,t:x.t,m:secOf(x.c)==='W'?5:10,s:secOf(x.c)});draft();lib();pl()}
  else if(d.edit!==undefined)openEd(d.edit)
  else if(d.rest!==undefined)await rem('drills',d.rest)
- else if(d.up!==undefined||d.dn!==undefined){const j=+(d.up??d.dn),k=d.up!==undefined?j-1:j+1;if(k>=0&&k<plan.items.length){[plan.items[j],plan.items[k]]=[plan.items[k],plan.items[j]];draft();pl()}}
+ else if(d.up!==undefined||d.dn!==undefined){const M=mapD(),j=+(d.up??d.dn),dir=d.up!==undefined?-1:1,sc=secI(plan.items[j],M);let k=j+dir;while(k>=0&&k<plan.items.length&&secI(plan.items[k],M)!==sc)k+=dir;if(k>=0&&k<plan.items.length){[plan.items[j],plan.items[k]]=[plan.items[k],plan.items[j]];draft();pl()}}
  else if(d.rm!==undefined){plan.items.splice(+d.rm,1);draft();lib();pl()}
  else if(d.ld!==undefined){plan=fx(JSON.parse(JSON.stringify(saved[+d.ld])));draft();all();say('Plan loaded.');scrollTo(0,0)}
  else if(d.del!==undefined){if(b.dataset.s){const p=saved[+d.del];if(plan.id===p.id)plan.id=null;draft();await rem('plans',p.id)}else{b.dataset.s=1;b.textContent='Sure?';setTimeout(()=>{b.dataset.s='';b.textContent='Delete'},3000)}}
@@ -294,7 +312,7 @@ document.addEventListener('input',e=>{
  else if(t.id==='nm'){plan.name=t.value;draft()}
  else if(t.id==='dt'){plan.date=t.value;draft()}
  else if(t.id==='fc'){plan.focus=t.value;draft()}
- else if(t.dataset.m!==undefined){plan.items[+t.dataset.m].m=Math.max(1,Math.min(120,+t.value||1));draft();$('#tot').textContent=`${plan.items.length} drills · ${mins(plan)} min total`}
+ else if(t.dataset.m!==undefined){plan.items[+t.dataset.m].m=Math.max(1,Math.min(120,+t.value||1));draft();$('#tot').textContent=`${plan.items.length} items · ${mins(plan)} min total`}
 });
 useLocal();
 (async()=>{try{
