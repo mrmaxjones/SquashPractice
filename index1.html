@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Squash Practice Planner</title>
+<style>
+:root{--bg:#f6f7f4;--card:#fff;--tx:#1d2a22;--mu:#5d6b62;--ac:#1f7a4d;--ac2:#e3f2ea;--bd:#d9ded8;--dg:#b3382c;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141a16;--card:#1d2620;--tx:#e8eee9;--mu:#9aa9a0;--ac:#4fc08a;--ac2:#1f3a2c;--bd:#2f3c34;--dg:#ff8a7a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#141a16;--card:#1d2620;--tx:#e8eee9;--mu:#9aa9a0;--ac:#4fc08a;--ac2:#1f3a2c;--bd:#2f3c34;--dg:#ff8a7a;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{padding:16px 16px 4px;max-width:1200px;margin:auto}
+h1{margin:0;font-size:22px}header p{margin:2px 0 0;color:var(--mu)}
+.wrap{display:grid;gap:16px;padding:12px 16px 40px;max-width:1200px;margin:auto}
+@media(min-width:900px){.wrap{grid-template-columns:1.4fr 1fr;align-items:start}#plan{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}}
+.panel{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px}
+input,textarea,select{width:100%;font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:8px}
+textarea{resize:vertical;min-height:54px}
+button{font:inherit;cursor:pointer;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:8px;padding:6px 10px}
+button.p{background:var(--ac);border-color:var(--ac);color:#fff}button:disabled{opacity:.5;cursor:default}
+button.d{color:var(--dg)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chip{border-radius:999px;padding:4px 11px;font-size:13px}.chip.on{background:var(--ac);border-color:var(--ac);color:#fff}
+h3{margin:18px 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mu)}
+.card{border:1px solid var(--bd);border-radius:10px;padding:10px 12px;margin-bottom:8px;display:flex;gap:10px;align-items:flex-start;background:var(--card)}
+.card .b{flex:1;min-width:0}.card b{display:block}.card span.t{display:inline-block;font-size:11px;background:var(--ac2);color:var(--ac);border-radius:6px;padding:1px 6px;margin:2px 4px 2px 0}
+.card p{margin:2px 0 0;color:var(--mu);font-size:14px}
+.row{display:flex;gap:8px;align-items:center}.row>*{min-width:0}
+ol{padding:0;margin:10px 0;list-style:none}
+li.it{display:flex;gap:6px;align-items:center;border-bottom:1px solid var(--bd);padding:7px 0}
+li.it .n{flex:1;font-weight:500}li.it input{width:56px;padding:4px}
+.mu{color:var(--mu);font-size:13px}.tot{font-weight:600;margin:6px 0}
+label{display:block;font-size:12px;color:var(--mu);margin:8px 0 3px}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:calc(16px + env(safe-area-inset-top,0px)) 16px calc(16px + env(safe-area-inset-bottom,0px));z-index:20}.ov[hidden]{display:none}.ov .panel{width:min(520px,100%);max-height:100%;overflow:auto}.cb{display:flex;gap:14px;flex-wrap:wrap}.cb label{display:flex;gap:5px;align-items:center;font-size:14px;color:var(--tx)}.cb input{width:auto}.card.rm{opacity:.6}.sv{border-top:1px solid var(--bd);padding:8px 0;display:flex;gap:6px;align-items:center}.sv div{flex:1}
+</style>
+</head>
+<body>
+<header><h1>Squash Practice Planner</h1><p>Pick drills from the library, set timings, and save the session plan.</p></header>
+<div class="wrap">
+<section class="panel" id="libp">
+<input id="q" type="search" placeholder="Search drills…" aria-label="Search drills">
+<div class="chips" id="pf"></div>
+<div class="chips" id="cf"></div>
+<div class="row" style="margin-bottom:6px"><button class="p" id="nd">+ New drill</button><label class="cb" style="margin:0"><label style="margin:0"><input type="checkbox" id="rm"> Show removed drills</label></label></div>
+<div id="lib"></div>
+</section>
+<section id="plan">
+<div class="panel">
+<div class="row"><b style="flex:1">Today’s plan</b><button id="new">New</button></div>
+<label>Plan name</label><input id="nm" placeholder="e.g. Tuesday group session">
+<label>Date</label><input id="dt" type="date">
+<label>Focus / notes</label><textarea id="fc" placeholder="Goals, players, court…"></textarea>
+<ol id="items"></ol>
+<div class="tot" id="tot"></div>
+<div class="row"><button class="p" id="save">Save plan</button><button id="cp">Copy as text</button></div>
+<div class="mu" id="msg" role="status"></div>
+</div>
+<div class="panel" style="margin-top:16px"><b>Saved plans</b><div class="mu" id="mode"></div><div id="imp"></div><div id="sv"></div></div>
+</section>
+</div>
+<div class="ov" id="ov" hidden><div class="panel"><b id="etitle"></b>
+<label>Title</label><input id="et">
+<label>Category</label><select id="ec"></select>
+<label>Group size</label><div class="cb" id="ep"><label><input type="checkbox" value="1"> Solo</label><label><input type="checkbox" value="2"> Pairs</label><label><input type="checkbox" value="3"> Threes</label></div>
+<div class="cb" style="margin-top:8px"><label><input type="checkbox" id="ea"> Advanced</label></div>
+<label>Description</label><textarea id="edsc" style="min-height:120px"></textarea>
+<div class="mu" id="eerr" style="color:var(--dg)"></div>
+<div class="row" style="margin-top:10px;flex-wrap:wrap"><button class="p" id="esave">Save drill</button><button id="ecan">Cancel</button><button id="ereset" hidden>Reset to original</button><button class="d" id="edel" hidden>Delete</button></div>
+</div></div>
+<script>
+const C={CN:'Conditions & modifiers',SV:'Service',SD:'Straight drives',XD:'Cross-court drives',BO:'Boasts',DR:'Drops',XA:'Cross-court drops & angles',LB:'Lobs',VL:'Length volleys',VK:'Volley kills & volley boasts',SK:'Short kills',AL:'Alley games',FC:'Full-court routines',GM:'Conditioned games'};
+const PL={1:'Solo',2:'Pairs',3:'Threes'};
+// [category, players, title, description, optional level]
+const D=[
+['CN','23','Defensive: length only','Everything must be above the service line and/or past the short line (good-length hitting). Applies to alley games, 3/4 court or full court.'],
+['CN','23','Attacking: short only','Everything below the service line and/or before the short line.'],
+['CN','23','Attack/defend alternation','If one player hits below the service line the next must hit above it, and vice versa.'],
+['CN','23','Length with volley drops','Every shot to a length, but a volley drop is allowed.'],
+['SV','1','Lob serve targets','10 lob serves from each service box: high on the front wall, hitting the side wall near the back and dropping near the back wall.'],
+['SV','1','Hard serve targets','10 hard serves just above the cut line, aiming low on the side wall behind the service box, to the half-court line, or the centre of the back quarter.'],
+['SV','2','Service scoring game','Serve into the back quarter = 1 pt; behind the back of the service box = 2; behind the service box off the side wall = 3.'],
+['SV','3','Catcher serve game','Third player stands in front of the short line trying to catch the serve. Caught = 0; stopped but not caught = 1; catcher steps behind the short line = 3.'],
+['SD','1','Shrinking target drives','Consecutive drives to a narrowing target: whole back quarter, then service-box width, then a narrow channel along the side wall.'],
+['SD','1','Height and pace variation','Alternate drives above and below the cut line; or one hard low drive then one higher recovery drive, continuously.'],
+['SD','1','Length and depth changes','Alternate short and long to move front and back; or three good lengths then one short; or overhit drives played continuously off the back wall.'],
+['SD','1','Set-up and finish','Hit a set number of good lengths, set up an easy short shot, then play the next to a perfect length into a marked back corner.'],
+['SD','2','Feed and drive','A feeds a short straight (or cross-court) ball from behind; B on the T drives to a good length. Progress to alternating forehand and backhand; or A feeds alternate boasts.'],
+['SD','2','Straight length rally','Both hit good-length straight drives to a half-court-wide (then service-box) target, returning to the T each time. Aim for a 50-shot rally. Scored version to 15: winner, forced boast, out or missed target wins the point; stay on one half-court.'],
+['SD','2','Side-wall movement rally','Rally down the side wall, mixing short and long to make the partner move front and back. Play to 15, narrowing the target from half-court to service box.'],
+['SD','2','Straight-then-boast rhythm','Play two or more straight drives, then a boast, then the same number down the other side. Variation: one or both players throw in a random boast.'],
+['SD','2','Straight-then-cross-court rhythm','As above but with a cross-court instead of a boast; or one or both players play a random cross-court.'],
+['SD','3','Run the T','A on the T drives; B and C each feed alternate short straight balls from behind so A moves side to side. Count shots landing behind the short line in 2–3 min, or time to 100. Forfeit (shuttle runs) after three errors.'],
+['SD','3','Circling','Players take turns driving to land in the service box, then move to the T and rejoin the queue. Longest rally wins; out after three lives. Also works for dropshots.'],
+['SD','3','Short-and-long feeds','A on the T drives; B feeds short straight from behind and C feeds a straight length from the front, then swap. Variation: B and C feed any straight or cross-court short.'],
+['SD','3','Volley and drive feeds','B feeds a high straight ball for A to volley; C feeds a straight ball for A to drive. Swap roles.'],
+['XD','1','Cross-court to the corner','Set up an easy shot and hit cross-court so it dies in the back corner. Progress: two straights then cross-court; straight, boast, cross-court; overhit straight then cross-court.'],
+['XD','2','Cross-court feeds','A feeds a short cross-court (or any-length cross-court, short straight, or boast) from behind; B plays cross-court to length as a continuous rally.'],
+['XD','2','Straight or cross-court lengths','From a serve, play either straight or cross-court length. Try to volley any weak cross-court.'],
+['BO','1','Boast and move','Set up an easy straight shot for the boast. Play two or more straights, boast, run to the other side and repeat. Add drop and weak cross-court into the sequence.'],
+['BO','1','Back-corner boast throws','Throw the ball (a) onto the back wall, (b) back wall then side wall, (c) side wall then back wall, and boast each. Repeat in the other corner.'],
+['BO','2','Boast then cross-court','A boasts from the back; B plays cross-court drive. Increase pace as accuracy improves and vary the length.'],
+['BO','2','Boast vs drive (wrong-foot)','A boasts (alternating forehand and backhand); B plays straight or cross-court drives or a drop to wrong-foot A and win the rally.'],
+['BO','2','Boast, drop, drive','A boasts, B drops, A boasts, B drives. After 10–20 drives, switch sides and repeat.'],
+['BO','2','Boast–drop–drive cycle','A serves or drives straight, B boasts, A drops, B drives straight, A drives straight, B boasts… Variations: B drops back (drop-drop); option to boast on the first straight; option for straight or cross-court drives.'],
+['BO','2','Cross-court cycle','A serves or plays cross-court, B drives straight, A boasts, B plays cross-court… Variations: A plays a straight before boasting; option to boast after the cross-court; long cross-court, boast, short cross-court, boast.'],
+['BO','2','Short-ball pick-up','A feeds any short shot from behind (boast, drop, reverse angle); B returns to A’s back quarter with a straight or cross-court drive.'],
+['BO','3','Boast and drive (1 front, 2 back)','Two at the back may drive or boast; if one boasts the other must return a straight drive to C’s side. Variations: drive or drop; or option to go cross-court back to the boaster so they stay active. One or two shots each.'],
+['BO','3','Rotating boast and drive','After each shot move to the next corner, ideally via the T. E.g. clockwise: boast from back-left, move forward for the boast from back-right, then length and move right.'],
+['BO','3','Boast–drive swap','Either boaster randomly throws in a high straight drive (returnable off the back wall) and swaps places with the driver. Continuous play.','adv'],
+['BO','3','Boast feeds from behind','A drives straights from the T; B hits backhand boasts, C forehand boasts. Or A hits cross-court from the front and B and C take turns boasting, moving to the T after each.'],
+['BO','3','Front feeders, back boaster','A and B drive from the front; C alternates backhand and forehand boasts from behind.'],
+['BO','3','High-pressure boast and drive','Two players at the back aim to play a volley boast from the short line against the driver.','adv'],
+['BO','3','Boast, drop, drop, drive chain','A boasts, B drops, C drops, B drives, C boasts, B drops, A drops, B drives, repeat. Also: A drops, B drops, C drives (with option for drop-drop-drop-drive).'],
+['BO','3','Drop or boast from the back','A drops or boasts from the back, B drops (straight or cross), C drives (straight or cross-court).'],
+['BO','3','Boast, drive, volley','A boasts, B drives straight or cross-court, C volleys to a straight length; if C can’t volley, let it go to A who drops or boasts again. If C misses the volley they play off the back wall.'],
+['BO','3','Boast, drop, drive','A boasts, B hits a straight or cross-court drop, C hits a straight drive.'],
+['BO','3','Rotating drives (no volleys)','Each player may boast or drive; off the boast the next player just drives straight. Variations: A boasts/drives while B and C answer in turn (A boasts, B drives, A drives, B drives, A boasts, C drives…).'],
+['DR','1','Drop from set-up','Set up an easy short straight shot and drop into the front wall then side wall. Progress: feed off front wall then side wall before dropping; two or more lengths then a drop from behind the short line.'],
+['DR','2','Front-court drop feeding','Both at the front: A feeds off the front wall, B stands just in front and drops. Progress to A returning the ball for continuous feeding.'],
+['DR','2','100 drop feeds','A feeds 100 straight shots from the front; B plays straight drop or drop volley. Count mistakes; aim for fewer than ten.'],
+['DR','2','Drop and counter-drop','A serves, B boasts, A drops, B drops, A drops… both move to the middle after each shot.'],
+['DR','2','Drop and drive cycles','A serves or drives, B boasts, A drops, B drives straight, A drops/drives, B boasts… Variations: B drops back; two drives in a row before the boast; option for straight or cross-court.'],
+['DR','2','Straight drops from the back','A drives straight (or cross-court) from the front; B plays straight drops from the back. Or A boasts and B drops then drives own shot.'],
+['DR','2','Short shot exchange','A plays any short shot (boast, drop, reverse angle) from the back quarter; B returns to A’s back quarter, or plays a straight drive.'],
+['DR','3','Static drop','A serves, B boasts, C waiting on the T drops.'],
+['DR','3','Drop feeds','A on the T plays straight or cross-court drives; B and C, one on each side at the back, play straight drops alternately (two balls) or any short shot.'],
+['XA','1','Angles solo','Feed an easy straight shot (or front wall then side wall) and play cross-court drop, reverse angle or short angle. Also: three long drives then a cross-court drop or reverse angle from the back.'],
+['XA','1','Corner touch','Stand in front of the short line and alternate front wall–side wall and side wall–front wall, aiming very close to the corner.'],
+['XA','2','Cross-court drop rally','A drives straight (or cross-court), B plays cross-court drop or reverse angle as a continuous rally. Or A feeds an easy straight from behind for B on the T.'],
+['XA','2','Short angle cycles','A serves, B boasts, A plays short angle, B drives, A boasts… Variations: B also plays short angle; A plays long cross-court, B boasts, A short cross-court, B short angle.'],
+['LB','1','Lob solo','Feed a short shot and lob straight (to drop at the back) or cross-court. Add boast from in front of the short line, optionally with a drop, then lob. Pattern: boast, lob cross-court, straight drive, repeat.'],
+['LB','2','Lob feeds','A feeds a short straight or cross-court ball, B on the T lobs; or A boasts from the back and B lobs straight or cross-court.'],
+['LB','2','Boast–lob–drive cycle','A serves or drives, B boasts, A lobs (straight or cross-court), B drives straight, A boasts… Option to boast again if the lob is too good to drive.'],
+['LB','2','Boast–drop–lob cycle','A serves or drives, B boasts, A drops, B lobs, A drives/boasts… Variation: both drop before the lob.'],
+['LB','3','Lobs from the T','A lobs straight from the T; B plays forehand boasts and C backhand boasts from the back. Or A lobs cross-court from the front while B and C take turns boasting.'],
+['LB','3','Volley the lob','A stands on the T and, without moving, tries to volley the cross-court lob played by B, which C boasts.'],
+['VL','1','Volley rally solo','Alternate drive and volley; or alternate forehand and backhand; or round-the-clock (1 FH, 1 BH, 2 FH, 2 BH… up to 12).'],
+['VL','1','Volley retreat','Start near the front wall and move two paces back after six consecutive volleys at each distance, then forward again, keeping the ball behind the service box.'],
+['VL','1','Corner volleys','Stand near a front corner and volley alternately side wall–front wall and front wall–side wall. Or two or more straight volleys then one cross-court to length.'],
+['VL','2','High/low feeds','A feeds alternate low and high balls from behind; B on the T alternates drive and volley.'],
+['VL','2','Volley feeds','A feeds high straight or cross-court balls from behind; B on the T volleys straight or cross-court (alternating forehand and backhand). Continuous feeding.'],
+['VL','2','Restricted volleys','A feeds straight or cross-court; B may only volley straight (or only cross-court).'],
+['VL','2','All-volley game','Both players volley every ball; lose the point if the ball bounces before the short line.'],
+['VK','1','Volley kill solo','Set up a high shot, then volley straight, cross-court or boast into the front corner. Also: alternate drive and short volley; two or more length volleys then a short volley.'],
+['VK','2','Volley kill feeds','A feeds high balls from behind (straight or cross-court); B on the T hits a short straight, cross-court or volley boast.'],
+['VK','2','Build to the winner','A feeds from behind; B plays length volleys and then chooses a ball (e.g. the fourth) to hit short for a winner.'],
+['VK','2','Long/short volley target','B plays short or long straight volleys but loses a life if the ball bounces between the short and long targets. First volley is long.'],
+['VK','2','Intercept and kill','A serves, B plays a poor cross-court, A intercepts with a short volley. Or rally down the side wall, both intercepting; the shot is easier from nearer the middle.'],
+['VK','2','Pick-up and volley','A plays a short drive or volley from behind; B on the T picks up with a high shot for A to volley. Continuous version: A hits any short shot, B hits lengths; roles swap when A hits a winner.'],
+['VK','3','Volley drop trio','A drives straight, B volley drops, C drives straight, B volleys straight drive. Variation: B volleys cross-court drop/kill, C hits cross-court, B volley drives.'],
+['VK','3','Cross-court volley switch','A and B drive on one side, each with the option to volley cross-court to C; if they do, C drives straight and the volleyer swaps to continue.'],
+['SK','1','Kill into the nick','Set up a high-bouncing straight ball and hit fast into the nick; then cross-court. Hit fast on top of the bounce, low on the front wall.'],
+['SK','2','Straight kill feeds','A feeds short straight from behind (or serves and B plays short cross-court/boast) and B kills into the nick. Continue the rally with A killing every short ball.'],
+['SK','2','Cross-court kills','A boasts, B plays short cross-court kill, A picks up and boasts to continue; or A serves, B plays a bad cross-court or boast, A kills cross-court.'],
+['GM','2','Straight-only player','One player may only play straight shots (short or long, hard or soft), boasting only from the back corners.'],
+['GM','2','Length-only player','One player loses the point if the ball bounces in front of the short line or on the wrong side. Tighten to service-box width. Variants: straight or cross-court length; both players length only.'],
+['GM','2','Cross-court-only player','A may only play cross-court shots; B plays a normal game.'],
+['GM','2','Win it with…','A rally can only be won with a particular shot: straight length, cross-court length, drop, short angle, lob. Or award a bonus point for winning with it.'],
+['GM','2','Answer the boast / drop','After a boast the player must attempt a drop, short shot or lob (lose the point if not); after a drop they must lob.'],
+['GM','2','Front-court game','Apart from the serve, all play is in front of the short line (drops and angles).'],
+['GM','2','Restricted zones','Only two areas are in play: service-box width in front of the short line, and the opposite service-box width behind the short line. Narrow to behind the service box.'],
+['AL','2','Alley game: back-wall points','Ball bounces once then hits the back wall = 1 point; the rally continues, so many points are possible. Encourages good length and taking the ball early. A favourite.'],
+['AL','2','Alley game: tin penalty','Normal alley game, but hit the tin and you go back to 0.'],
+['AL','2','Alley game: volley bonus','If either player hits a volley the rally ends and the volleyer gets 3 points.'],
+['AL','2','Alley routines','Drop and drive; drive, drive, drop; drop, counter drop, drive; A drops from the service box, B counters, A counters, B feeds gently back, swap after a few minutes.'],
+['AL','2','Fast volleys','One player on the short line, one halfway to the front wall: fast volleys to each other.'],
+['AL','2','Door game','Variation of the alley game where hitting the back door scores a point.'],
+['FC','2','Boast, cross-court lob, volley drive','Boast, cross-court lob, volley drive, repeat.'],
+['FC','2','Boast, hard cross-court, drive','Boast, hard low cross-court drive, drive, repeat.'],
+['FC','2','Boast, counter-drop, lob/drive','Boast, counter drop, cross-court lob or drive, drive. Swap after a few minutes.'],
+['FC','3','Down an alley','Back player drives, middle player volley drops, front player lobs straight to the back (or counter drops then lobs). Teaches each position the right shot.'],
+['FC','3','Boast or drop vs drive','Two players take turns choosing boast or drop; the third plays a straight or cross-court drive.'],
+['FC','3','2 vs 1 full court','Two players against one in full-court rallies.'],
+['FC','3','King of the court','Run any two-person drill or conditioned game; the rally winner stays on and scores, the loser rotates out. Keeps intensity and focus high.']
+];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const ld=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
+const st=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}};
+const today=()=>new Date().toISOString().slice(0,10);
+const blank=()=>({id:null,name:'',date:today(),focus:'',items:[]});
+const fx=p=>({...p,items:(p.items||[]).map(x=>x.d?x:{d:'b'+x.i,t:x.t,m:x.m})});
+const base=D.map((d,i)=>({id:'b'+i,c:d[0],p:d[1],t:d[2],d:d[3],a:!!d[4]}));
+let plan=fx(ld('sqp.draft',null)||blank()),saved=[],ov={},db=null,mode='local',edId=null,f={q:'',c:'',p:'',rm:false};
+function L(){
+ const o=base.map(b=>{const v=ov[b.id];return v?{...b,...v,id:b.id,del:!!v.del,mod:!v.del}:b});
+ for(const id in ov)if(id[0]==='c'&&!ov[id].del)o.push({...ov[id],id,custom:1});
+ return o}
+const mins=p=>p.items.reduce((a,b)=>a+(+b.m||0),0);
+const draft=()=>st('sqp.draft',plan);
+const say=t=>{$('#msg').textContent=t};
+async function put(col,id,data){
+ if(mode==='shared'){await db.collection(col).doc(id).set(data);return}
+ if(col==='plans'){const j=saved.findIndex(p=>p.id===id);j>=0?saved[j]=data:saved.unshift(data);st('sqp.plans',saved)}
+ else{ov[id]=data;st('sqp.drills',ov)}
+ all()}
+async function rem(col,id){
+ if(mode==='shared'){await db.collection(col).doc(id).delete();return}
+ if(col==='plans'){saved=saved.filter(p=>p.id!==id);st('sqp.plans',saved)}
+ else{delete ov[id];st('sqp.drills',ov)}
+ all()}
+function useLocal(){mode='local';saved=ld('sqp.plans',[]).map(fx);ov=ld('sqp.drills',{});all()}
+function sub(){
+ const fail=()=>{say('Shared storage unavailable; using this browser only.');useLocal()};
+ db.collection('plans').onSnapshot(s=>{saved=s.docs.map(d=>fx({...d.data(),id:d.id})).sort((a,b)=>(b.upd||0)-(a.upd||0));sv()},fail);
+ db.collection('drills').onSnapshot(s=>{ov={};s.docs.forEach(d=>{ov[d.id]={...d.data()}});chips();lib();pl()},fail)}
+function chips(){
+ $('#pf').innerHTML=['','1','2','3'].map(p=>`<button class="chip ${f.p===p?'on':''}" data-p="${p}">${p?PL[p]:'Any group size'}</button>`).join('');
+ $('#cf').innerHTML=[['','All']].concat(Object.entries(C)).map(([k,v])=>`<button class="chip ${f.c===k?'on':''}" data-c="${k}">${esc(v)}</button>`).join('');
+}
+function lib(){
+ const q=f.q.toLowerCase(),A=L();let h='';
+ for(const k in C){
+  if(f.c&&f.c!==k)continue;
+  const g=A.filter(d=>d.c===k&&(!d.del||f.rm)&&(!f.p||d.p.includes(f.p))&&(!q||(d.t+' '+d.d).toLowerCase().includes(q)));
+  if(!g.length)continue;
+  h+=`<h3>${esc(C[k])}</h3>`+g.map(d=>{const on=plan.items.some(x=>x.d===d.id);
+   const act=d.del?`<button data-rest="${d.id}">Restore</button>`:`<div style="display:grid;gap:6px"><button class="${on?'':'p'}" data-add="${d.id}" ${on?'disabled':''}>${on?'Added':'Add'}</button><button data-edit="${d.id}">Edit</button></div>`;
+   return `<div class="card ${d.del?'rm':''}"><div class="b"><b>${esc(d.t)}</b>${[...d.p].map(p=>`<span class="t">${PL[p]}</span>`).join('')}${d.a?'<span class="t">Advanced</span>':''}${d.mod?'<span class="t">Edited</span>':''}${d.custom?'<span class="t">Custom</span>':''}${d.del?'<span class="t">Removed</span>':''}<p>${esc(d.d)}</p></div>${act}</div>`}).join('');
+ }
+ $('#lib').innerHTML=h||'<p class="mu">No drills match those filters.</p>';
+}
+function pl(){
+ const M=Object.fromEntries(L().map(d=>[d.id,d]));
+ $('#nm').value=plan.name;$('#dt').value=plan.date;$('#fc').value=plan.focus;
+ $('#items').innerHTML=plan.items.length?plan.items.map((x,j)=>`<li class="it"><span class="n">${esc((M[x.d]||x).t)}</span><input type="number" min="1" max="120" value="${x.m}" data-m="${j}" aria-label="Minutes"><span class="mu">min</span><button data-up="${j}" aria-label="Move up">↑</button><button data-dn="${j}" aria-label="Move down">↓</button><button class="d" data-rm="${j}" aria-label="Remove">✕</button></li>`).join(''):'<li class="mu">No drills yet. Add some from the library.</li>';
+ $('#tot').textContent=plan.items.length?`${plan.items.length} drills · ${mins(plan)} min total`:'';
+}
+function sv(){
+ $('#mode').textContent=mode==='shared'?'Shared storage is on: plans and drill edits are visible to everyone with access to this page.':'Stored only in this browser.';
+ const n=ld('sqp.plans',[]).length;
+ $('#imp').innerHTML=mode==='shared'&&n?`<button id="impb" style="margin:8px 0">Upload ${n} plan${n>1?'s':''} saved in this browser</button>`:'';
+ $('#sv').innerHTML=saved.length?saved.map((p,j)=>`<div class="sv"><div><b>${esc(p.name||'Untitled plan')}</b><br><span class="mu">${esc(p.date)} · ${p.items.length} drills · ${mins(p)} min</span></div><button data-ld="${j}">Open</button><button class="d" data-del="${j}">Delete</button></div>`).join(''):'<p class="mu">Nothing saved yet.</p>';
+}
+const all=()=>{chips();lib();pl();sv()};
+function text(){
+ const M=Object.fromEntries(L().map(d=>[d.id,d]));
+ return [plan.name||'Practice plan',plan.date,plan.focus?'Focus: '+plan.focus:'','',...plan.items.map((x,j)=>{const d=M[x.d];return `${j+1}. ${d?d.t:x.t} (${x.m} min)${d?'\n   '+d.d:''}`}),'',`Total: ${mins(plan)} min`].filter((l,j)=>l!==''||j>2).join('\n');
+}
+function openEd(id){
+ const x=id?L().find(y=>y.id===id):{c:f.c||'SD',p:'2',t:'',d:'',a:false};
+ edId=id;$('#etitle').textContent=id?'Edit drill':'New drill';$('#eerr').textContent='';
+ $('#et').value=x.t;$('#edsc').value=x.d;$('#ea').checked=x.a;
+ $('#ec').innerHTML=Object.entries(C).map(([k,v])=>`<option value="${k}" ${k===x.c?'selected':''}>${esc(v)}</option>`).join('');
+ document.querySelectorAll('#ep input').forEach(i=>{i.checked=x.p.includes(i.value)});
+ const b=base.some(y=>y.id===id);
+ $('#edel').hidden=!id;$('#edel').textContent=b?'Remove drill':'Delete drill';
+ $('#ereset').hidden=!(id&&b&&ov[id]&&!ov[id].del);
+ $('#ov').hidden=false;$('#et').focus();
+}
+const closeEd=()=>{$('#ov').hidden=true;edId=null};
+document.addEventListener('click',async e=>{
+ const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ try{
+ if(d.p!==undefined){f.p=d.p;chips();lib()}
+ else if(d.c!==undefined){f.c=d.c;chips();lib()}
+ else if(d.add!==undefined){const x=L().find(y=>y.id===d.add);plan.items.push({d:x.id,t:x.t,m:10});draft();lib();pl()}
+ else if(d.edit!==undefined)openEd(d.edit)
+ else if(d.rest!==undefined)await rem('drills',d.rest)
+ else if(d.up!==undefined||d.dn!==undefined){const j=+(d.up??d.dn),k=d.up!==undefined?j-1:j+1;if(k>=0&&k<plan.items.length){[plan.items[j],plan.items[k]]=[plan.items[k],plan.items[j]];draft();pl()}}
+ else if(d.rm!==undefined){plan.items.splice(+d.rm,1);draft();lib();pl()}
+ else if(d.ld!==undefined){plan=fx(JSON.parse(JSON.stringify(saved[+d.ld])));draft();all();say('Plan loaded.');scrollTo(0,0)}
+ else if(d.del!==undefined){if(b.dataset.s){const p=saved[+d.del];if(plan.id===p.id)plan.id=null;draft();await rem('plans',p.id)}else{b.dataset.s=1;b.textContent='Sure?';setTimeout(()=>{b.dataset.s='';b.textContent='Delete'},3000)}}
+ else if(b.id==='new'){plan=blank();draft();all();say('')}
+ else if(b.id==='save'){
+  if(!plan.items.length){say('Add at least one drill first.');return}
+  if(!plan.id)plan.id='p'+Date.now();
+  await put('plans',plan.id,{...JSON.parse(JSON.stringify(plan)),upd:Date.now()});
+  draft();say(mode==='shared'?'Plan saved to the shared list.':'Plan saved in this browser.')}
+ else if(b.id==='impb'){const l=ld('sqp.plans',[]).map(fx);for(const p of l)await put('plans',p.id,{...p,upd:p.upd||Date.now()});st('sqp.plans',[]);say('Uploaded.');sv()}
+ else if(b.id==='cp'){
+  const t=text();
+  (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>say('Copied to clipboard.')).catch(()=>{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');say('Copied to clipboard.')}catch(x){say('Copy not available here.')}a.remove()})}
+ else if(b.id==='nd')openEd(null)
+ else if(b.id==='ecan')closeEd()
+ else if(b.id==='esave'){
+  const t=$('#et').value.trim(),p=[...document.querySelectorAll('#ep input')].filter(i=>i.checked).map(i=>i.value).join('');
+  if(!t||!p){$('#eerr').textContent='Add a title and pick at least one group size.';return}
+  const id=edId||'c'+Date.now();
+  await put('drills',id,{c:$('#ec').value,p,t,d:$('#edsc').value.trim(),a:$('#ea').checked});
+  plan.items.forEach(x=>{if(x.d===id)x.t=t});draft();closeEd();all()}
+ else if(b.id==='ereset'){await rem('drills',edId);closeEd()}
+ else if(b.id==='edel'){
+  if(base.some(y=>y.id===edId))await put('drills',edId,{del:true});else await rem('drills',edId);
+  closeEd()}
+ }catch(err){if(!$('#ov').hidden)$('#eerr').textContent='Could not save. Please try again.';else say('Something went wrong. Please try again.')}
+});
+document.addEventListener('input',e=>{
+ const t=e.target;
+ if(t.id==='q'){f.q=t.value;lib()}
+ else if(t.id==='rm'){f.rm=t.checked;lib()}
+ else if(t.id==='nm'){plan.name=t.value;draft()}
+ else if(t.id==='dt'){plan.date=t.value;draft()}
+ else if(t.id==='fc'){plan.focus=t.value;draft()}
+ else if(t.dataset.m!==undefined){plan.items[+t.dataset.m].m=Math.max(1,Math.min(120,+t.value||1));draft();$('#tot').textContent=`${plan.items.length} drills · ${mins(plan)} min total`}
+});
+useLocal();
+(async()=>{try{
+ if(!window.claude||!claude.use)return;
+ const [d,u]=await Promise.all([claude.use('db'),claude.use('user')]);
+ if(!d)return;
+ let w=null;try{w=u?await u.can('data.write'):null}catch(x){}
+ if(w===false)return;
+ db=d;mode='shared';saved=[];ov={};all();sub();
+}catch(x){}})();
+</script>
+</body>
+</html>
